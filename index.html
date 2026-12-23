@@ -61,12 +61,27 @@
   pre { background: var(--code); padding: 10px; border-radius: 6px; overflow: auto; font-size: 12px; }
   .history { margin-top: 16px; font-size: 13px; color: var(--muted); }
   .history li { margin-bottom: 4px; }
+  #guide { grid-column: 1 / -1; }
+  #guide h3 { font-size: 15px; margin: 22px 0 8px; }
+  #guide h3:first-of-type { margin-top: 4px; }
+  #guide p, #guide li { max-width: 980px; }
+  #guide ol { padding-inline-start: 22px; }
+  #guide li { margin-bottom: 4px; }
+  #guide code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  #guide pre code { background: none; padding: 0; }
+  #guide pre { position: relative; white-space: pre; font-size: 12.5px; line-height: 1.5; max-height: 460px; }
+  .mode-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-text);
+    font-size: 12px; text-transform: none; letter-spacing: 0; margin-inline-start: 6px; }
+  table.fields { border-collapse: collapse; width: 100%; max-width: 980px; font-size: 13.5px; }
+  table.fields th, table.fields td { text-align: start; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  table.fields th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  .copy-code { position: absolute; top: 6px; inset-inline-end: 6px; font-size: 12px; padding: 3px 9px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Summarize Leads — AI summary demo</h1>
-  <p>Paste the facts the CRM would send, as JSON. The local demo server signs the request like the CRM and sends it to Mongez.</p>
+  <p>Paste the facts the CRM would send, as JSON. The demo server signs the request like the CRM and sends it to Mongez. Below: how to call Mongez from the CRM, for v1 and v3.</p>
 </header>
 <main>
   <section id="request" aria-labelledby="input-title">
@@ -124,13 +139,113 @@
     <pre id="json-out">—</pre>
     <p id="json-meta" class="hint"></p>
   </section>
+
+  <section id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">How to call Mongez from the CRM <span id="guide-mode" class="mode-tag">v1</span></h2>
+    <p class="hint">Follows the Contract box above. Contract v1 (<code>packages/engaz/mongez/docs/AI_CONTRACT.md</code> on
+      <code>dev</code>) is the agreed one; v3 is an opt-in proposal.</p>
+    <div id="guide-body"></div>
+  </section>
 </main>
+
+<!-- Tested against Mongez: valid → 200; modified body, wrong secret or reused signature → 401. -->
+<script type="text/plain" id="php-sign">/**
+ * Headers for one signed POST /narrative, as the contract describes (RFC 9421 HMAC "crm" + RFC 9530 Content-Digest).
+ * $json must be the exact bytes you send.
+ */
+function mongezSignedHeaders(string $url, string $json, string $idempotencyKey, string $keyId, string $secretBase64): array
+{
+    $digest = 'sha-256=:' . base64_encode(hash('sha256', $json, true)) . ':';
+    $created = time();
+    $nonce = rtrim(strtr(base64_encode(random_bytes(24)), '+/', '-_'), '=');
+    $params = '("@method" "@target-uri" "content-type" "content-digest" "idempotency-key")'
+        . ';created=' . $created . ';expires=' . ($created + 30)
+        . ';nonce="' . $nonce . '";keyid="' . $keyId . '";alg="hmac-sha256"';
+
+    $signatureBase = implode("\n", [
+        '"@method": POST',
+        '"@target-uri": ' . $url,
+        '"content-type": application/json',
+        '"content-digest": ' . $digest,
+        '"idempotency-key": ' . $idempotencyKey,
+        '"@signature-params": ' . $params,
+    ]);
+    $secret = base64_decode($secretBase64, true);
+    $signature = base64_encode(hash_hmac('sha256', $signatureBase, $secret, true));
+
+    return [
+        'Content-Type' => 'application/json',
+        'Idempotency-Key' => $idempotencyKey,
+        'Content-Digest' => $digest,
+        'Signature-Input' => 'crm=' . $params,
+        'Signature' => 'crm=:' . $signature . ':',
+    ];
+}
+</script>
+
+<script type="text/plain" id="php-usage-v1">// config/services.php: 'mongez' => ['url' => env('MONGEZ_URL'), 'key_id' => env('MONGEZ_KEY_ID'), 'secret' => env('MONGEZ_SIGNING_SECRET')]
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+
+// The facts the CRM calculated (this is the request in the box above).
+$body = json_decode(<<<'JSON'
+{{JSON}}
+JSON, true, 512, JSON_THROW_ON_ERROR);
+
+// Encode once: these exact bytes are signed and sent.
+$json = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+$url = rtrim(config('services.mongez.url'), '/') . '/narrative';
+$attemptKey = (string) Str::uuid(); // keep it with the attempt; a retry reuses it and is signed again
+
+$response = Http::withHeaders(mongezSignedHeaders($url, $json, $attemptKey,
+        config('services.mongez.key_id'), config('services.mongez.secret')))
+    ->withBody($json, 'application/json')
+    ->withoutRedirecting()
+    ->timeout($body['timeout_seconds'] + 5)
+    ->post($url);
+
+if ($response->ok()) {
+    $narrative = $response->json('narrative'); // one paragraph: 2 findings, each with one action
+    $usage = $response->json('usage');         // ['input_tokens' => …, 'output_tokens' => …], 0/0 when reused
+} else {
+    $errorCode = $response->json('error_code'); // see the errors table; no automatic retry
+}
+</script>
+<script type="text/plain" id="php-usage-v3">// config/services.php: 'mongez' => ['url' => env('MONGEZ_URL'), 'key_id' => env('MONGEZ_KEY_ID'), 'secret' => env('MONGEZ_SIGNING_SECRET')]
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+
+// The facts the CRM calculated (this is the request in the box above).
+$body = json_decode(<<<'JSON'
+{{JSON}}
+JSON, true, 512, JSON_THROW_ON_ERROR);
+
+// Encode once: these exact bytes are signed and sent.
+$json = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+$url = rtrim(config('services.mongez.url'), '/') . '/narrative';
+$attemptKey = (string) Str::uuid(); // keep it with the attempt; a retry reuses it and is signed again
+
+$response = Http::withHeaders(mongezSignedHeaders($url, $json, $attemptKey,
+        config('services.mongez.key_id'), config('services.mongez.secret')))
+    ->withBody($json, 'application/json')
+    ->withoutRedirecting()
+    ->timeout($body['timeout_seconds'] + 5)
+    ->post($url);
+
+if ($response->ok()) {
+    $headline = $response->json('headline');   // one sentence, show it in bold
+    $narrative = $response->json('narrative'); // 2–4 lines ("\n"); [text](link:id) → link to the CRM filter for id
+    $usage = $response->json('usage');         // ['input_tokens' => …, 'output_tokens' => …], 0/0 when reused
+} else {
+    $errorCode = $response->json('error_code'); // see the errors table; no automatic retry
+}
+</script>
 
 <script>
   const $ = (id) => document.getElementById(id);
   const ERRORS = {
     invalid_request: 'The JSON does not match the contract (field, unit or value range).',
-    invalid_authentication: 'Mongez refused the signature. Check MONGEZ_SIGNING_KEYS and MONGEZ_PUBLIC_URL in .env.',
+    invalid_authentication: 'Mongez refused the signature. The demo key (DEMO_SIGNING_KEY) must also be in Mongez\'s MONGEZ_SIGNING_KEYS.',
     idempotency_conflict: 'This key was already used with a different body, or the first request is still running.',
     insufficient_facts: 'The facts cannot support two findings. Add more metrics or groups.',
     service_unavailable: 'The model or the store failed, or the model broke a rule twice. Try again.',
@@ -258,7 +373,11 @@
       lastKey = result.idempotency_key;
       lastBody = body;
       lastText = text;
+      if (result.sent) {
+        lastSent = { ...result.sent, body: text };
+      }
       render(result, body);
+      renderGuide();
     } catch (error) {
       render({ status: 0, body: { demo_error: `The demo server did not answer: ${error.message}` } }, body);
     } finally {
@@ -285,6 +404,7 @@
     };
     $('json').value = JSON.stringify(body, null, 2);
     $('json-error').textContent = '';
+    if (typeof renderGuide === 'function') renderGuide();
   }
 
   $('sample').addEventListener('change', (event) => loadSample(Number(event.target.value)));
@@ -304,6 +424,142 @@
   $('json').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) send(false);
   });
+
+
+  /* ---------- How to call Mongez (follows the Contract box) ---------- */
+  let info = { narrative_url: 'https://<mongez-host>/narrative', key_id: '<key-id>' };
+  let lastSent = null;
+
+  const GUIDE = {
+    request: {
+      v1: [
+        ['locale', '"en" or "ar"', 'Language of the narrative.'],
+        ['timeout_seconds', 'integer ≥ 1', 'Remaining generation budget. Above 120 is treated as 120.'],
+        ['facts[]', 'up to 40', 'The verified aggregates of the selection. Skip missing facts; zero is valid.'],
+        ['facts[].id', 'string', 'Known ids: deals, reservations, visits, period_days, leads, not_assigned (or unassigned), no_first_call, contacted_pct, meeting_rate, meetings_done_pct (or meetings_done), overall_conversion, cancelled_pct, top_campaign_conversion. Other ids are ignored.'],
+        ['facts[].label', 'string ≤ 200', 'Localized label. Treated as data only, never shown to the model.'],
+        ['facts[].value', 'number or null', 'Counts: whole numbers ≥ 0. Percents: 0–100. Null = undefined ratio (ignored).'],
+        ['facts[].unit', '"count" or "percent"', 'Must match the id (e.g. contacted_pct is a percent).'],
+      ],
+      v3: [
+        ['contract', '"v3"', 'Required for v3. Without it Mongez answers in v1 and ignores the fields below.'],
+        ['facts[].link', 'id, optional', 'On counts only, e.g. "unassigned_list" (lowercase, digits, _; max 32). The CRM keeps link id → Show filter; Mongez never sees filters, IDs or URLs.'],
+        ['facts[].previous', 'number, optional', 'The same metric for the previous period, same unit. A large change (20% for counts, 5 points for percents) is mentioned.'],
+        ['groups[]', 'up to 10, optional', 'Campaigns, channels, projects or teams to compare: { type, name, facts[] }.'],
+        ['groups[].type', '"campaign" | "channel" | "project" | "team"', 'Kind of group.'],
+        ['groups[].name', 'string ≤ 80', 'Display name, written as is. Never names of leads or sales reps.'],
+        ['groups[].facts[]', '{ id, value, unit, link? }', 'Counts: leads, deals, not_contacted, not_assigned. Percents: leads_share, deals_share (of the whole selection), contacted_pct, conversion.'],
+      ],
+    },
+    response: {
+      v1: {
+        example: {
+          narrative: 'Only 40% of meetings were completed, making meeting follow-through a pipeline problem. Confirm each meeting with the lead before its date. 128 leads have no sales rep, leaving them without assigned sales ownership. Assign a sales rep to all 128 leads today.',
+          usage: { input_tokens: 807, output_tokens: 183 },
+        },
+        fields: [
+          ['narrative', 'string', 'One plain-text paragraph: two findings, each followed by one action, with the final numbers (Western digits, 1,289). Show it as is after the CRM number check.'],
+          ['usage', '{ input_tokens, output_tokens }', 'Tokens of every model call for this attempt. 0 and 0 when the same facts were summarized before.'],
+        ],
+      },
+      v3: {
+        example: {
+          headline: 'Meetings and lead ownership both need attention.',
+          narrative: 'Only 40% of meetings were completed, leaving a clear gap in the meeting pipeline. Confirm each meeting with the lead before its date.\n128 leads have no sales rep, leaving them without clear ownership in the pipeline. Assign a sales rep to each of the [128 unassigned leads](link:unassigned_list).',
+          usage: { input_tokens: 968, output_tokens: 178 },
+        },
+        fields: [
+          ['headline', 'string ≤ 90', 'One plain sentence. Show it in bold above the narrative.'],
+          ['narrative', 'string', '2–4 lines separated by "\\n", each a finding and its recommendation. The only markup is [visible text](link:id): render it as a link to the CRM filter for that id, escape everything else, keep the line breaks.'],
+          ['usage', '{ input_tokens, output_tokens }', 'As in v1.'],
+        ],
+      },
+    },
+    errors: [
+      ['400', 'invalid_request', 'The body does not match the contract (missing field, wrong unit, value out of range, over 16 KB).'],
+      ['401', 'invalid_authentication', 'Signature, key, digest or time window rejected, or a signature/nonce sent twice. Sign again before every send.'],
+      ['409', 'idempotency_conflict', 'Same Idempotency-Key with a different body, or the first request with that key is still running.'],
+      ['422', 'insufficient_facts', 'The facts cannot support two findings.'],
+      ['503', 'service_unavailable', 'The model or the store failed, or the text broke a rule twice. Nothing is charged by Mongez.'],
+      ['504', 'generation_timeout', 'Generation took longer than timeout_seconds.'],
+    ],
+  };
+
+  function table(head, rows) {
+    return el('table', { className: 'fields' },
+      el('thead', {}, el('tr', {}, ...head.map((text) => el('th', { textContent: text })))),
+      el('tbody', {}, ...rows.map((row) => el('tr', {}, ...row.map((text, index) => el('td', {}, index === 0 ? el('code', { textContent: text }) : text))))));
+  }
+
+  function codeBlock(text) {
+    const copy = el('button', { className: 'copy-code', type: 'button', textContent: 'Copy' });
+    copy.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = 'Copied';
+      setTimeout(() => { copy.textContent = 'Copy'; }, 1200);
+    });
+    return el('pre', {}, copy, el('code', { textContent: text }));
+  }
+
+  function sentText() {
+    if (lastSent === null) return null;
+    const lines = [`${lastSent.method} ${lastSent.url}`];
+    for (const [name, value] of Object.entries(lastSent.headers)) lines.push(`${name}: ${value}`);
+    return `${lines.join('\n')}\n\n${lastSent.body}`;
+  }
+
+  function renderGuide() {
+    const mode = $('contract').value === 'v3' ? 'v3' : 'v1';
+    $('guide-mode').textContent = mode === 'v3' ? 'v3 (proposal)' : 'v1 (agreed)';
+    const request = $('json').value.trim() || '{}';
+    const php = `<?php\n${$('php-sign').textContent.trim()}\n\n${$(`php-usage-${mode}`).textContent.trim().replace('{{JSON}}', () => request)}\n`;
+    const sent = sentText();
+
+    $('guide-body').replaceChildren(
+      el('h3', { textContent: 'Endpoint' }),
+      el('p', {}, el('code', { textContent: `POST ${info.narrative_url}` }), ' · JSON over HTTPS · signed with key id ',
+        el('code', { textContent: info.key_id }), ' (the secret comes from the secret store, never from code or chat).'),
+
+      el('h3', { textContent: 'Steps for each summary attempt' }),
+      el('ol', {},
+        el('li', { textContent: mode === 'v3'
+          ? 'Build the body from the CRM facts, with "contract": "v3", and encode it once. Sign and send those exact bytes.'
+          : 'Build the body from the CRM facts and encode it once. Sign and send those exact bytes.' }),
+        el('li', { textContent: 'Create one Idempotency-Key (a UUID) for the attempt and store it. A retry of the same attempt sends the same key and the same bytes; a new attempt gets a new key. Mongez never generates twice for one key.' }),
+        el('li', { textContent: 'Sign every send, retries included: Content-Digest (SHA-256 of the body) and an RFC 9421 signature labelled crm, hmac-sha256, covering "@method" "@target-uri" "content-type" "content-digest" "idempotency-key", with created, expires (at most 60 s later), a fresh nonce, keyid and alg. A signature works only once.' }),
+        el('li', { textContent: 'POST without following redirects, with a client timeout a little above timeout_seconds.' }),
+        el('li', { textContent: mode === 'v3'
+          ? '200: show the headline in bold and the narrative lines, turning each [text](link:id) into a link to that filter. Otherwise read error_code. No automatic retries.'
+          : '200: check the numbers, then show the narrative as is. Otherwise read error_code. No automatic retries.' }),
+      ),
+
+      el('h3', { textContent: mode === 'v3' ? 'Request body: v1 fields plus these' : 'Request body' }),
+      table(['Field', 'Type', 'Meaning'], mode === 'v3' ? [...GUIDE.request.v1.slice(0, 2), ...GUIDE.request.v3] : GUIDE.request.v1),
+
+      el('h3', { textContent: 'Response 200' }),
+      codeBlock(JSON.stringify(GUIDE.response[mode].example, null, 2)),
+      table(['Field', 'Type', 'Meaning'], GUIDE.response[mode].fields),
+
+      el('h3', { textContent: 'Errors (body is only {"error_code": …})' }),
+      table(['HTTP', 'error_code', 'When'], GUIDE.errors),
+
+      el('h3', { textContent: 'The exact request this demo sent last' }),
+      sent === null
+        ? el('p', { className: 'hint', textContent: 'Press Summarize to see the real signed request: URL, headers and body.' })
+        : codeBlock(sent),
+
+      el('h3', { textContent: 'PHP (Laravel) example' }),
+      el('p', { className: 'hint', textContent: 'mongezSignedHeaders() was tested against Mongez (valid → 200; changed body, wrong secret or a reused signature → 401). The body below is the request in the box above.' }),
+      codeBlock(php),
+    );
+  }
+
+  fetch('/api/info').then((response) => (response.ok ? response.json() : null)).then((data) => {
+    if (data) info = data;
+    renderGuide();
+  }).catch(() => {});
+  $('contract').addEventListener('change', renderGuide);
+  $('json').addEventListener('input', () => { clearTimeout(window.guideTimer); window.guideTimer = setTimeout(renderGuide, 400); });
 
   fetch('/samples.json').then((response) => response.json()).then((list) => {
     samples = list;

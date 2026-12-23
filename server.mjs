@@ -69,7 +69,8 @@ async function forward(body, idempotencyKey) {
     } catch {
       parsed = { raw: text };
     }
-    return { status: response.status, body: parsed, ms: Date.now() - started };
+    // The signed headers are safe to show: each signature expires in 60 s and its nonce is single-use.
+    return { status: response.status, body: parsed, ms: Date.now() - started, sent: { method: 'POST', url: MONGEZ_URL, headers } };
   } catch {
     return { status: 502, body: { demo_error: 'Mongez is not reachable. It may be starting; try again in a minute.' } };
   }
@@ -109,6 +110,9 @@ const server = createServer(async (req, res) => {
   }
   if (req.method === 'GET' && req.url === '/') {
     return send(res, 200, 'text/html; charset=utf-8', page);
+  }
+  if (req.method === 'GET' && req.url === '/api/info') {
+    return send(res, 200, 'application/json', JSON.stringify({ narrative_url: MONGEZ_URL, key_id: KEY.keyId }));
   }
   if (req.method === 'GET' && req.url === '/samples.json') {
     return send(res, 200, 'application/json', samples);
