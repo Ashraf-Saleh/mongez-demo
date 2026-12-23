@@ -1,0 +1,26 @@
+# Render Blueprint for the Summarize Leads demo page.
+# Render → New → Blueprint → pick this repo. Values marked sync:false are entered in the dashboard.
+services:
+  - type: web
+    name: mongez-demo
+    runtime: node
+    # Free is enough for a demo: it sleeps after 15 min idle, so the first visit takes ~1 min.
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: npm ci
+    startCommand: node server.mjs
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: MONGEZ_URL
+        value: https://mongez-test.onrender.com
+      # keyid:base64secret. Add the same entry to Mongez's MONGEZ_SIGNING_KEYS (comma-separated),
+      # with its own key id (e.g. demo), so it can be revoked without touching the CRM's key.
+      - key: DEMO_SIGNING_KEY
+        sync: false
+      # Basic-auth password for the page (any user name), at least 12 characters.
+      - key: DEMO_PASSWORD
+        sync: false

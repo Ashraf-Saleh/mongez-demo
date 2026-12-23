@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summarize Leads — Mongez demo</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --text: #1d2330; --muted: #5d6677; --line: #dde1e8;
+    --accent: #2f5bd3; --accent-text: #fff; --ok: #1f7a4d; --warn: #9a5b00; --bad: #b3261e;
+    --code: #f1f3f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --panel: #1b1f27; --text: #e6e9ef; --muted: #9aa3b2; --line: #2c3340;
+      --accent: #7d9cf0; --accent-text: #0d1220; --ok: #5cc28f; --warn: #e0a64a; --bad: #f08a84;
+      --code: #151922;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; }
+  header { padding: 20px 24px 8px; max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--muted); }
+  main { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 16px; padding: 16px 24px 32px; max-width: 1280px; margin: 0 auto; }
+  #request { grid-row: span 2; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } #request { grid-row: auto; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 12px; }
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+  select, textarea, button { font: inherit; color: inherit; }
+  select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+  textarea { width: 100%; height: 560px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--code); font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
+  textarea:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .55; cursor: default; }
+  .pickers { display: grid; grid-template-columns: 1fr 140px; gap: 8px; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .invalid { color: var(--bad); font-size: 13px; min-height: 1.2em; margin-top: 6px; }
+  .empty { color: var(--muted); padding: 32px 8px; text-align: center; }
+  .panel { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; background: var(--code); }
+  .panel .headline { font-weight: 700; font-size: 17px; margin: 0 0 6px; }
+  .panel .line { margin: 0 0 6px; line-height: 1.65; font-size: 15.5px; }
+  .panel a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .link-note { font-size: 13px; color: var(--muted); min-height: 1.3em; margin-top: 8px; }
+  .link-note code { color: var(--text); }
+  #json-out { margin: 0; min-height: 160px; max-height: 420px; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+  .copy { float: inline-end; font-size: 12px; padding: 4px 10px; }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 14px; }
+  .meta div { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  .meta b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .meta span { font-size: 12px; color: var(--muted); }
+  .status-ok { color: var(--ok); } .status-warn { color: var(--warn); } .status-bad { color: var(--bad); }
+  .error { border-inline-start: 4px solid var(--bad); padding: 12px 14px; background: var(--code); border-radius: 6px; }
+  .error code { font-weight: 600; }
+  details { margin-top: 14px; } summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  pre { background: var(--code); padding: 10px; border-radius: 6px; overflow: auto; font-size: 12px; }
+  .history { margin-top: 16px; font-size: 13px; color: var(--muted); }
+  .history li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Summarize Leads — AI summary demo</h1>
+  <p>Paste the facts the CRM would send, as JSON. The local demo server signs the request like the CRM and sends it to Mongez.</p>
+</header>
+<main>
+  <section id="request" aria-labelledby="input-title">
+    <h2 id="input-title">Request</h2>
+    <div class="pickers">
+      <div>
+        <label for="sample">Start from a sample</label>
+        <select id="sample"></select>
+      </div>
+      <div>
+        <label for="locale">Language</label>
+        <select id="locale">
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+        </select>
+      </div>
+      <div>
+        <label for="contract">Contract</label>
+        <select id="contract">
+          <option value="v1">v1 (agreed): 2 findings, one paragraph</option>
+          <option value="v3">v3 (proposal): headline, links, groups</option>
+        </select>
+      </div>
+    </div>
+    <textarea id="json" spellcheck="false" aria-label="Request JSON" aria-describedby="json-error"></textarea>
+    <div id="json-error" class="invalid" role="status"></div>
+    <div class="row">
+      <button id="send" class="primary" type="button">Summarize</button>
+      <button id="again" type="button" disabled title="Send the same attempt again (same Idempotency-Key)">Send again, same key</button>
+      <button id="format" type="button">Format JSON</button>
+    </div>
+    <p class="hint"><code>contract</code>: leave it out for v1, the agreed contract (<code>{ narrative, usage }</code>, two
+      findings in one paragraph). Send <code>"contract": "v3"</code> for the proposal: <code>headline</code>, up to four lines,
+      links, <code>groups</code> and <code>previous</code> (ignored in v1).</p>
+    <p class="hint">Fact ids: <code>deals</code>, <code>reservations</code>, <code>visits</code>, <code>period_days</code>,
+      <code>leads</code>, <code>not_assigned</code>, <code>no_first_call</code> (counts);
+      <code>contacted_pct</code>, <code>meeting_rate</code>, <code>meetings_done_pct</code>, <code>overall_conversion</code>,
+      <code>cancelled_pct</code>, <code>top_campaign_conversion</code> (percent, 0–100). Other ids are ignored.
+      Add <code>"previous": 74</code> for the same metric in the period before: a large change (20% for counts, 5 points for
+      percentages) is mentioned.</p>
+    <p class="hint"><code>groups</code>: campaigns, channels, projects or teams by name, with <code>leads</code>, <code>deals</code>,
+      <code>not_contacted</code>, <code>not_assigned</code> (counts) and <code>leads_share</code>, <code>deals_share</code>,
+      <code>contacted_pct</code>, <code>conversion</code> (percent). Add <code>"link": "some_id"</code> to a count the CRM can open as a
+      filtered list.</p>
+  </section>
+
+  <section aria-labelledby="output-title" aria-live="polite">
+    <h2 id="output-title">As the CRM shows it</h2>
+    <div id="output"><p class="empty">Choose a sample or paste your JSON, then press Summarize.</p></div>
+    <ul id="history" class="history"></ul>
+  </section>
+
+  <section aria-labelledby="json-title">
+    <h2 id="json-title">JSON returned by Mongez <button id="copy" class="copy" type="button" disabled>Copy</button></h2>
+    <pre id="json-out">—</pre>
+    <p id="json-meta" class="hint"></p>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ERRORS = {
+    invalid_request: 'The JSON does not match the contract (field, unit or value range).',
+    invalid_authentication: 'Mongez refused the signature. Check MONGEZ_SIGNING_KEYS and MONGEZ_PUBLIC_URL in .env.',
+    idempotency_conflict: 'This key was already used with a different body, or the first request is still running.',
+    insufficient_facts: 'The facts cannot support two findings. Add more metrics or groups.',
+    service_unavailable: 'The model or the store failed, or the model broke a rule twice. Try again.',
+    generation_timeout: 'The summary took longer than timeout_seconds.',
+  };
+  let samples = [];
+  let lastKey = null;
+  let lastBody = null;
+  let lastText = null;
+
+  function el(tag, props = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  }
+
+  function parseJson() {
+    try {
+      const value = JSON.parse($('json').value);
+      $('json-error').textContent = '';
+      return value;
+    } catch (error) {
+      $('json-error').textContent = `Not valid JSON: ${error.message}`;
+      return null;
+    }
+  }
+
+  function metric(value, label) {
+    return el('div', {}, el('b', { textContent: value }), el('span', { textContent: label }));
+  }
+
+  function render(result, sentBody) {
+    const out = $('output');
+    out.replaceChildren();
+    const { status, body, ms, idempotency_key: key } = result;
+    const statusClass = status === 200 ? 'status-ok' : status >= 500 ? 'status-bad' : 'status-warn';
+
+    $('json-out').textContent = body === undefined ? '—' : JSON.stringify(body, null, 2);
+    $('json-meta').textContent = `HTTP ${status} · Idempotency-Key ${key ?? '—'}`;
+    $('copy').disabled = body === undefined;
+
+    if (status === 200 && body.narrative) {
+      const locale = sentBody?.locale === 'ar' ? 'ar' : 'en';
+      out.append(summaryPanel(body, locale, sentBody));
+      const usage = body.usage ?? {};
+      const total = (usage.input_tokens ?? 0) + (usage.output_tokens ?? 0);
+      out.append(el('div', { className: 'meta' },
+        metric(String(usage.input_tokens ?? 0), 'input tokens'),
+        metric(String(usage.output_tokens ?? 0), 'output tokens'),
+        metric(total === 0 ? 'reused' : String(total), total === 0 ? 'stored text, no model call' : 'total tokens'),
+        metric(ms === undefined ? '—' : `${(ms / 1000).toFixed(1)} s`, 'response time'),
+      ));
+    } else {
+      const code = body?.error_code;
+      out.append(el('div', { className: 'error' },
+        el('div', {}, el('span', { className: statusClass, textContent: `HTTP ${status} ` }), el('code', { textContent: code ?? 'demo error' })),
+        el('p', { textContent: code ? (ERRORS[code] ?? '') : (body?.demo_error ?? 'Unexpected response.') }),
+      ));
+    }
+
+    $('history').prepend(el('li', {},
+      el('span', { className: statusClass, textContent: `${status}` }),
+      ` · ${ms === undefined ? '—' : `${ms} ms`} · key …${String(key).slice(-8)} · ${new Date().toLocaleTimeString()}`));
+  }
+
+  /** Every link id in the request, with the count it carries and where it comes from. */
+  function linkTargets(request) {
+    const targets = new Map();
+    for (const fact of request?.facts ?? []) {
+      if (fact.link) targets.set(fact.link, `${fact.label ?? fact.id}: ${fact.value}`);
+    }
+    for (const group of request?.groups ?? []) {
+      for (const fact of group.facts ?? []) {
+        if (fact.link) targets.set(fact.link, `${group.type} "${group.name}" → ${fact.id}: ${fact.value}`);
+      }
+    }
+    return targets;
+  }
+
+  /**
+   * Renders the response the way the CRM panel will: the headline in bold, one line per finding,
+   * and each [text](link:id) as a link. Built with DOM nodes only, never innerHTML.
+   */
+  function summaryPanel(body, locale, request) {
+    const targets = linkTargets(request);
+    const note = el('p', { className: 'link-note', textContent: 'Links open a filtered leads list in the CRM. Click one to see which.' });
+    const panel = el('div', { className: 'panel', dir: locale === 'ar' ? 'rtl' : 'ltr', lang: locale });
+    if (body.headline) panel.append(el('p', { className: 'headline', textContent: body.headline }));
+    const marker = /\[([^[\]\n]{1,120})\]\(link:([a-z][a-z0-9_]{0,31})\)/g;
+    for (const line of String(body.narrative).split('\n')) {
+      const p = el('p', { className: 'line' });
+      let last = 0;
+      for (const match of line.matchAll(marker)) {
+        p.append(line.slice(last, match.index));
+        const [, text, id] = match;
+        const target = targets.get(id) ?? 'unknown link id (the CRM would show plain text)';
+        const a = el('a', { href: '#', textContent: text, title: `link:${id} → ${target}` });
+        a.addEventListener('click', (event) => {
+          event.preventDefault();
+          note.replaceChildren('In the CRM this opens the leads list filtered for ', el('code', { textContent: `link:${id}` }), ` — ${target}`);
+        });
+        p.append(a);
+        last = match.index + match[0].length;
+      }
+      p.append(line.slice(last));
+      panel.append(p);
+    }
+    return el('div', {}, panel, note);
+  }
+
+  async function send(reuseKey) {
+    const body = reuseKey ? lastBody : parseJson();
+    if (body === null) return;
+    // A replay must send the exact same bytes, or Mongez answers 409.
+    const text = reuseKey ? lastText : JSON.stringify(body);
+    for (const button of [$('send'), $('again')]) button.disabled = true;
+    $('output').replaceChildren(el('p', { className: 'empty', textContent: 'Writing the summary…' }));
+    try {
+      const response = await fetch('/api/summarize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(reuseKey ? { 'X-Demo-Idempotency-Key': lastKey } : {}) },
+        body: text,
+      });
+      const result = await response.json();
+      lastKey = result.idempotency_key;
+      lastBody = body;
+      lastText = text;
+      render(result, body);
+    } catch (error) {
+      render({ status: 0, body: { demo_error: `The demo server did not answer: ${error.message}` } }, body);
+    } finally {
+      $('send').disabled = false;
+      $('again').disabled = lastKey === null;
+    }
+  }
+
+  /** Every sample carries both languages; the request gets the labels of the chosen one. */
+  /** Loads a sample; its own contract mode unless one is given (when the Contract box changes). */
+  function loadSample(index, locale = $('locale').value, contract) {
+    const sample = samples[index];
+    const mode = contract ?? sample.contract ?? 'v1';
+    $('contract').value = mode;
+    const body = {
+      locale,
+      // v1 is the default: the field is only sent to ask for v3.
+      ...(mode === 'v3' ? { contract: 'v3' } : {}),
+      timeout_seconds: 45,
+      facts: sample.facts.map(({ id, label, value, unit, link, previous }) => ({
+        id, label: label[locale], value, unit, ...(link ? { link } : {}), ...(previous !== undefined ? { previous } : {}),
+      })),
+      ...(sample.groups ? { groups: sample.groups } : {}),
+    };
+    $('json').value = JSON.stringify(body, null, 2);
+    $('json-error').textContent = '';
+  }
+
+  $('sample').addEventListener('change', (event) => loadSample(Number(event.target.value)));
+  $('locale').addEventListener('change', () => loadSample(Number($('sample').value), $('locale').value, $('contract').value));
+  $('contract').addEventListener('change', () => loadSample(Number($('sample').value), $('locale').value, $('contract').value));
+  $('send').addEventListener('click', () => send(false));
+  $('again').addEventListener('click', () => send(true));
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText($('json-out').textContent);
+    $('copy').textContent = 'Copied';
+    setTimeout(() => { $('copy').textContent = 'Copy'; }, 1200);
+  });
+  $('format').addEventListener('click', () => {
+    const value = parseJson();
+    if (value !== null) $('json').value = JSON.stringify(value, null, 2);
+  });
+  $('json').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) send(false);
+  });
+
+  fetch('/samples.json').then((response) => response.json()).then((list) => {
+    samples = list;
+    $('sample').replaceChildren(...list.map((sample, index) => el('option', { value: String(index), textContent: sample.name })));
+    loadSample(0);
+  });
+</script>
+</body>
+</html>

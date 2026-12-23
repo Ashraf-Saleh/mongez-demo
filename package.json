@@ -1,0 +1,16 @@
+{
+  "name": "mongez-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Summarize Leads demo page: send facts as JSON to Mongez, signed like the CRM, and see the summary and the JSON it returns.",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs"
+  },
+  "dependencies": {
+    "http-message-signatures": "^1.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

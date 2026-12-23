@@ -1,0 +1,1012 @@
+[
+  {
+    "name": "v1 contract example (CRS-22444)",
+    "contract": "v1",
+    "facts": [
+      {
+        "id": "unassigned",
+        "unit": "count",
+        "value": 128,
+        "label": {
+          "en": "Leads without a sales rep",
+          "ar": "عملاء بدون مسؤول مبيعات"
+        },
+        "link": "unassigned_list"
+      },
+      {
+        "id": "meetings_done",
+        "unit": "percent",
+        "value": 40,
+        "label": {
+          "en": "Completed meetings as a share of all meetings",
+          "ar": "نسبة الاجتماعات المكتملة من إجمالي الاجتماعات"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Contract v3 example: channel + previous period (30 days)",
+    "contract": "v3",
+    "facts": [
+      {
+        "id": "period_days",
+        "unit": "count",
+        "value": 30,
+        "label": {
+          "en": "Days in the period",
+          "ar": "عدد أيام الفترة"
+        }
+      },
+      {
+        "id": "leads",
+        "unit": "count",
+        "value": 3975,
+        "previous": 3600,
+        "label": {
+          "en": "Leads",
+          "ar": "العملاء"
+        }
+      },
+      {
+        "id": "deals",
+        "unit": "count",
+        "value": 118,
+        "previous": 95,
+        "link": "deals_list",
+        "label": {
+          "en": "Deals closed",
+          "ar": "الصفقات المغلقة"
+        }
+      },
+      {
+        "id": "not_assigned",
+        "unit": "count",
+        "value": 151,
+        "previous": 140,
+        "link": "unassigned_list",
+        "label": {
+          "en": "Leads without a sales rep",
+          "ar": "عملاء بدون مسؤول مبيعات"
+        }
+      },
+      {
+        "id": "meetings_done_pct",
+        "unit": "percent",
+        "value": 58,
+        "previous": 74,
+        "label": {
+          "en": "Completed meetings",
+          "ar": "نسبة الاجتماعات المكتملة"
+        }
+      },
+      {
+        "id": "overall_conversion",
+        "unit": "percent",
+        "value": 3,
+        "previous": 3.6,
+        "label": {
+          "en": "Leads in a Deal stage",
+          "ar": "نسبة العملاء في مرحلة الصفقة"
+        }
+      },
+      {
+        "id": "contacted_pct",
+        "unit": "percent",
+        "value": 64,
+        "previous": 66,
+        "label": {
+          "en": "Leads contacted",
+          "ar": "العملاء الذين تم التواصل معهم"
+        }
+      }
+    ],
+    "groups": [
+      {
+        "type": "campaign",
+        "name": "Retargeting Q4",
+        "facts": [
+          {
+            "id": "leads",
+            "value": 210,
+            "unit": "count",
+            "link": "camp_rt"
+          },
+          {
+            "id": "leads_share",
+            "value": 5,
+            "unit": "percent"
+          },
+          {
+            "id": "deals_share",
+            "value": 22,
+            "unit": "percent"
+          }
+        ]
+      },
+      {
+        "type": "channel",
+        "name": "UAT-MM-A",
+        "facts": [
+          {
+            "id": "leads_share",
+            "value": 31,
+            "unit": "percent"
+          },
+          {
+            "id": "contacted_pct",
+            "value": 1,
+            "unit": "percent"
+          },
+          {
+            "id": "not_contacted",
+            "value": 1232,
+            "unit": "count",
+            "link": "ch_uat"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Contract v2 example: campaigns (30 days)",
+    "contract": "v3",
+    "facts": [
+      {
+        "id": "period_days",
+        "unit": "count",
+        "value": 30,
+        "label": {
+          "en": "Days in the period",
+          "ar": "عدد أيام الفترة"
+        }
+      },
+      {
+        "id": "leads",
+        "unit": "count",
+        "value": 4200,
+        "label": {
+          "en": "Leads",
+          "ar": "العملاء"
+        }
+      },
+      {
+        "id": "deals",
+        "unit": "count",
+        "value": 9,
+        "label": {
+          "en": "Deals closed",
+          "ar": "الصفقات المغلقة"
+        }
+      },
+      {
+        "id": "contacted_pct",
+        "unit": "percent",
+        "value": 62,
+        "label": {
+          "en": "Leads contacted",
+          "ar": "العملاء الذين تم التواصل معهم"
+        }
+      }
+    ],
+    "groups": [
+      {
+        "type": "campaign",
+        "name": "Retargeting Q4",
+        "facts": [
+          {
+            "id": "leads",
+            "value": 210,
+            "unit": "count",
+            "link": "c1_leads"
+          },
+          {
+            "id": "leads_share",
+            "value": 5,
+            "unit": "percent"
+          },
+          {
+            "id": "deals_share",
+            "value": 22,
+            "unit": "percent"
+          }
+        ]
+      },
+      {
+        "type": "campaign",
+        "name": "UAT-MM-A",
+        "facts": [
+          {
+            "id": "leads_share",
+            "value": 31,
+            "unit": "percent"
+          },
+          {
+            "id": "contacted_pct",
+            "value": 1,
+            "unit": "percent"
+          },
+          {
+            "id": "not_contacted",
+            "value": 1289,
+            "unit": "count",
+            "link": "c2_waiting"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Month with deals and reservations (30 days)",
+    "contract": "v3",
+    "facts": [
+      {
+        "id": "period_days",
+        "unit": "count",
+        "value": 30,
+        "label": {
+          "en": "Days in the period",
+          "ar": "عدد أيام الفترة"
+        }
+      },
+      {
+        "id": "deals",
+        "unit": "count",
+        "value": 3,
+        "label": {
+          "en": "Deals closed",
+          "ar": "الصفقات المغلقة"
+        },
+        "link": "deals_list"
+      },
+      {
+        "id": "reservations",
+        "unit": "count",
+        "value": 7,
+        "label": {
+          "en": "Reservations",
+          "ar": "الحجوزات"
+        },
+        "link": "reservations_list"
+      },
+      {
+        "id": "visits",
+        "unit": "count",
+        "value": 25,
+        "label": {
+          "en": "Visits",
+          "ar": "الزيارات"
+        },
+        "link": "visits_list"
+      },
+      {
+        "id": "leads",
+        "unit": "count",
+        "value": 1240,
+        "label": {
+          "en": "Leads in the summary",
+          "ar": "عدد العملاء في الملخص"
+        }
+      },
+      {
+        "id": "not_assigned",
+        "unit": "count",
+        "value": 37,
+        "label": {
+          "en": "Leads without a sales rep",
+          "ar": "عملاء بدون مسؤول مبيعات"
+        },
+        "link": "unassigned_list"
+      },
+      {
+        "id": "no_first_call",
+        "unit": "count",
+        "value": 210,
+        "label": {
+          "en": "Leads with no first call",
+          "ar": "عملاء بدون أول مكالمة"
+        },
+        "link": "no_call_list"
+      },
+      {
+        "id": "contacted_pct",
+        "unit": "percent",
+        "value": 72.5,
+        "label": {
+          "en": "Contacted leads",
+          "ar": "نسبة العملاء الذين تم التواصل معهم"
+        }
+      },
+      {
+        "id": "meeting_rate",
+        "unit": "percent",
+        "value": 18,
+        "label": {
+          "en": "Leads with a meeting",
+          "ar": "نسبة العملاء الذين لديهم اجتماع"
+        }
+      },
+      {
+        "id": "meetings_done_pct",
+        "unit": "percent",
+        "value": 64,
+        "label": {
+          "en": "Completed meetings",
+          "ar": "نسبة الاجتماعات المكتملة"
+        }
+      },
+      {
+        "id": "overall_conversion",
+        "unit": "percent",
+        "value": 4.2,
+        "label": {
+          "en": "Leads in a Deal stage",
+          "ar": "نسبة العملاء في مرحلة الصفقة"
+        }
+      },
+      {
+        "id": "cancelled_pct",
+        "unit": "percent",
+        "value": 11,
+        "label": {
+          "en": "Leads in a Cancel stage",
+          "ar": "نسبة العملاء في مراحل الإلغاء"
+        }
+      },
+      {
+        "id": "top_campaign_conversion",
+        "unit": "percent",
+        "value": 9.8,
+        "label": {
+          "en": "Best campaign conversion",
+          "ar": "نسبة التحويل في أفضل حملة"
+        }
+      }
+    ],
+    "groups": [
+      {
+        "type": "campaign",
+        "name": "Facebook Leads - Zayed",
+        "facts": [
+          {
+            "id": "leads",
+            "value": 520,
+            "unit": "count"
+          },
+          {
+            "id": "leads_share",
+            "value": 42,
+            "unit": "percent"
+          },
+          {
+            "id": "contacted_pct",
+            "value": 38,
+            "unit": "percent"
+          },
+          {
+            "id": "not_contacted",
+            "value": 322,
+            "unit": "count",
+            "link": "fb_zayed_waiting"
+          }
+        ]
+      },
+      {
+        "type": "campaign",
+        "name": "Referral 2026",
+        "facts": [
+          {
+            "id": "leads",
+            "value": 62,
+            "unit": "count",
+            "link": "referral_leads"
+          },
+          {
+            "id": "leads_share",
+            "value": 5,
+            "unit": "percent"
+          },
+          {
+            "id": "deals_share",
+            "value": 33.3,
+            "unit": "percent"
+          },
+          {
+            "id": "contacted_pct",
+            "value": 95,
+            "unit": "percent"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Teams and projects (30 days)",
+    "contract": "v3",
+    "facts": [
+      {
+        "id": "period_days",
+        "unit": "count",
+        "value": 30,
+        "label": {
+          "en": "Days in the period",
+          "ar": "عدد أيام الفترة"
+        }
+      },
+      {
+        "id": "leads",
+        "unit": "count",
+        "value": 2600,
+        "label": {
+          "en": "Leads",
+          "ar": "العملاء"
+        }
+      },
+      {
+        "id": "reservations",
+        "unit": "count",
+        "value": 14,
+        "link": "reservations_list",
+        "label": {
+          "en": "Reservations",
+          "ar": "الحجوزات"
+        }
+      },
+      {
+        "id": "visits",
+        "unit": "count",
+        "value": 61,
+        "link": "visits_list",
+        "label": {
+          "en": "Visits",
+          "ar": "الزيارات"
+        }
+      },
+      {
+        "id": "deals",
+        "unit": "count",
+        "value": 0,
+        "label": {
+          "en": "Deals closed",
+          "ar": "الصفقات المغلقة"
+        }
+      },
+      {
+        "id": "contacted_pct",
+        "unit": "percent",
+        "value": 66,
+        "label": {
+          "en": "Leads contacted",
+          "ar": "العملاء الذين تم التواصل معهم"
+        }
+      }
+    ],
+    "groups": [
+      {
+        "type": "team",
+        "name": "Team Alexandria",
+        "facts": [
+          {
+            "id": "leads_share",
+            "value": 27,
+            "unit": "percent"
+          },
+          {
+            "id": "contacted_pct",
+            "value": 21,
+            "unit": "percent"
+          },
+          {
+            "id": "not_contacted",
+            "value": 554,
+            "unit": "count",
+            "link": "alex_waiting"
+          }
+        ]
+      },
+      {
+        "type": "project",
+        "name": "Palm Residence",
+        "facts": [
+          {
+            "id": "leads",
+            "value": 156,
+            "unit": "count",
+            "link": "palm_leads"
+          },
+          {
+            "id": "leads_share",
+            "value": 6,
+            "unit": "percent"
+          },
+          {
+            "id": "deals_share",
+            "value": 18,
+            "unit": "percent"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Month with visits but no deals or reservations (30 days)",
+    "contract": "v3",
+    "facts": [
+      {
+        "id": "period_days",
+        "unit": "count",
+        "value": 30,
+        "label": {
+          "en": "Days in the period",
+          "ar": "عدد أيام الفترة"
+        }
+      },
+      {
+        "id": "deals",
+        "unit": "count",
+        "value": 0,
+        "label": {
+          "en": "Deals closed",
+          "ar": "الصفقات المغلقة"
+        }
+      },
+      {
+        "id": "reservations",
+        "unit": "count",
+        "value": 0,
+        "label": {
+          "en": "Reservations",
+          "ar": "الحجوزات"
+        }
+      },
+      {
+        "id": "visits",
+        "unit": "count",
+        "value": 40,
+        "label": {
+          "en": "Visits",
+          "ar": "الزيارات"
+        },
+        "link": "visits_list"
+      },
+      {
+        "id": "leads",
+        "unit": "count",
+        "value": 800,
+        "label": {
+          "en": "Leads in the summary",
+          "ar": "عدد العملاء في الملخص"
+        }
+      },
+      {
+        "id": "not_assigned",
+        "unit": "count",
+        "value": 24,
+        "label": {
+          "en": "Leads without a sales rep",
+          "ar": "عملاء بدون مسؤول مبيعات"
+        },
+        "link": "unassigned_list"
+      },
+      {
+        "id": "no_first_call",
+        "unit": "count",
+        "value": 60,
+        "label": {
+          "en": "Leads with no first call",
+          "ar": "عملاء بدون أول مكالمة"
+        },
+        "link": "no_call_list"
+      },
+      {
+        "id": "contacted_pct",
+        "unit": "percent",
+        "value": 48,
+        "label": {
+          "en": "Contacted leads",
+          "ar": "نسبة العملاء الذين تم التواصل معهم"
+        }
+      },
+      {
+        "id": "meeting_rate",
+        "unit": "percent",
+        "value": 22,
+        "label": {
+          "en": "Leads with a meeting",
+          "ar": "نسبة العملاء الذين لديهم اجتماع"
+        }
+      },
+      {
+        "id": "meetings_done_pct",
+        "unit": "percent",
+        "value": 70,
+        "label": {
+          "en": "Completed meetings",
+          "ar": "نسبة الاجتماعات المكتملة"
+        }
+      },
+      {
+        "id": "overall_conversion",
+        "unit": "percent",
+        "value": 0,
+        "label": {
+          "en": "Leads in a Deal stage",
+          "ar": "نسبة العملاء في مرحلة الصفقة"
+        }
+      },
+      {
+        "id": "cancelled_pct",
+        "unit": "percent",
+        "value": 22,
+        "label": {
+          "en": "Leads in a Cancel stage",
+          "ar": "نسبة العملاء في مراحل الإلغاء"
+        }
+      }
+    ]
+  },
+  {
+    "name": "New campaign, first 5 days (no sales yet is normal)",
+    "contract": "v3",
+    "facts": [
+      {
+        "id": "period_days",
+        "unit": "count",
+        "value": 5,
+        "label": {
+          "en": "Days in the period",
+          "ar": "عدد أيام الفترة"
+        }
+      },
+      {
+        "id": "deals",
+        "unit": "count",
+        "value": 0,
+        "label": {
+          "en": "Deals closed",
+          "ar": "الصفقات المغلقة"
+        }
+      },
+      {
+        "id": "reservations",
+        "unit": "count",
+        "value": 0,
+        "label": {
+          "en": "Reservations",
+          "ar": "الحجوزات"
+        }
+      },
+      {
+        "id": "visits",
+        "unit": "count",
+        "value": 6,
+        "label": {
+          "en": "Visits",
+          "ar": "الزيارات"
+        },
+        "link": "visits_list"
+      },
+      {
+        "id": "leads",
+        "unit": "count",
+        "value": 120,
+        "label": {
+          "en": "Leads in the summary",
+          "ar": "عدد العملاء في الملخص"
+        }
+      },
+      {
+        "id": "not_assigned",
+        "unit": "count",
+        "value": 20,
+        "label": {
+          "en": "Leads without a sales rep",
+          "ar": "عملاء بدون مسؤول مبيعات"
+        },
+        "link": "unassigned_list"
+      },
+      {
+        "id": "no_first_call",
+        "unit": "count",
+        "value": 30,
+        "label": {
+          "en": "Leads with no first call",
+          "ar": "عملاء بدون أول مكالمة"
+        },
+        "link": "no_call_list"
+      },
+      {
+        "id": "contacted_pct",
+        "unit": "percent",
+        "value": 55,
+        "label": {
+          "en": "Contacted leads",
+          "ar": "نسبة العملاء الذين تم التواصل معهم"
+        }
+      },
+      {
+        "id": "meeting_rate",
+        "unit": "percent",
+        "value": 12,
+        "label": {
+          "en": "Leads with a meeting",
+          "ar": "نسبة العملاء الذين لديهم اجتماع"
+        }
+      },
+      {
+        "id": "meetings_done_pct",
+        "unit": "percent",
+        "value": 80,
+        "label": {
+          "en": "Completed meetings",
+          "ar": "نسبة الاجتماعات المكتملة"
+        }
+      }
+    ]
+  },
+  {
+    "name": "No visits in a month (30 days)",
+    "contract": "v3",
+    "facts": [
+      {
+        "id": "period_days",
+        "unit": "count",
+        "value": 30,
+        "label": {
+          "en": "Days in the period",
+          "ar": "عدد أيام الفترة"
+        }
+      },
+      {
+        "id": "deals",
+        "unit": "count",
+        "value": 0,
+        "label": {
+          "en": "Deals closed",
+          "ar": "الصفقات المغلقة"
+        }
+      },
+      {
+        "id": "reservations",
+        "unit": "count",
+        "value": 2,
+        "label": {
+          "en": "Reservations",
+          "ar": "الحجوزات"
+        },
+        "link": "reservations_list"
+      },
+      {
+        "id": "visits",
+        "unit": "count",
+        "value": 0,
+        "label": {
+          "en": "Visits",
+          "ar": "الزيارات"
+        }
+      },
+      {
+        "id": "leads",
+        "unit": "count",
+        "value": 400,
+        "label": {
+          "en": "Leads in the summary",
+          "ar": "عدد العملاء في الملخص"
+        }
+      },
+      {
+        "id": "not_assigned",
+        "unit": "count",
+        "value": 10,
+        "label": {
+          "en": "Leads without a sales rep",
+          "ar": "عملاء بدون مسؤول مبيعات"
+        },
+        "link": "unassigned_list"
+      },
+      {
+        "id": "no_first_call",
+        "unit": "count",
+        "value": 25,
+        "label": {
+          "en": "Leads with no first call",
+          "ar": "عملاء بدون أول مكالمة"
+        },
+        "link": "no_call_list"
+      },
+      {
+        "id": "contacted_pct",
+        "unit": "percent",
+        "value": 70,
+        "label": {
+          "en": "Contacted leads",
+          "ar": "نسبة العملاء الذين تم التواصل معهم"
+        }
+      },
+      {
+        "id": "meeting_rate",
+        "unit": "percent",
+        "value": 4,
+        "label": {
+          "en": "Leads with a meeting",
+          "ar": "نسبة العملاء الذين لديهم اجتماع"
+        }
+      },
+      {
+        "id": "overall_conversion",
+        "unit": "percent",
+        "value": 0.5,
+        "label": {
+          "en": "Leads in a Deal stage",
+          "ar": "نسبة العملاء في مرحلة الصفقة"
+        }
+      }
+    ]
+  },
+  {
+    "name": "As the CRM sends it today (CRS-22122 metrics, no funnel)",
+    "contract": "v1",
+    "facts": [
+      {
+        "id": "not_assigned",
+        "unit": "count",
+        "value": 8,
+        "label": {
+          "en": "Leads without a sales rep",
+          "ar": "عملاء بدون مسؤول مبيعات"
+        },
+        "link": "unassigned_list"
+      },
+      {
+        "id": "meetings_done_pct",
+        "unit": "percent",
+        "value": 40,
+        "label": {
+          "en": "Completed meetings",
+          "ar": "نسبة الاجتماعات المكتملة"
+        }
+      },
+      {
+        "id": "overall_conversion",
+        "unit": "percent",
+        "value": 12,
+        "label": {
+          "en": "Leads in a Deal stage",
+          "ar": "نسبة العملاء في مرحلة الصفقة"
+        }
+      },
+      {
+        "id": "no_first_call",
+        "unit": "count",
+        "value": 6,
+        "label": {
+          "en": "Leads with no first call",
+          "ar": "عملاء بدون أول مكالمة"
+        },
+        "link": "no_call_list"
+      },
+      {
+        "id": "contacted_pct",
+        "unit": "percent",
+        "value": 72,
+        "label": {
+          "en": "Contacted leads",
+          "ar": "نسبة العملاء الذين تم التواصل معهم"
+        }
+      },
+      {
+        "id": "meeting_rate",
+        "unit": "percent",
+        "value": 28,
+        "label": {
+          "en": "Leads with a meeting",
+          "ar": "نسبة العملاء الذين لديهم اجتماع"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Healthy team, short period (6 days)",
+    "contract": "v3",
+    "facts": [
+      {
+        "id": "period_days",
+        "unit": "count",
+        "value": 6,
+        "label": {
+          "en": "Days in the period",
+          "ar": "عدد أيام الفترة"
+        }
+      },
+      {
+        "id": "deals",
+        "unit": "count",
+        "value": 0,
+        "label": {
+          "en": "Deals closed",
+          "ar": "الصفقات المغلقة"
+        }
+      },
+      {
+        "id": "reservations",
+        "unit": "count",
+        "value": 1,
+        "label": {
+          "en": "Reservations",
+          "ar": "الحجوزات"
+        },
+        "link": "reservations_list"
+      },
+      {
+        "id": "visits",
+        "unit": "count",
+        "value": 9,
+        "label": {
+          "en": "Visits",
+          "ar": "الزيارات"
+        },
+        "link": "visits_list"
+      },
+      {
+        "id": "leads",
+        "unit": "count",
+        "value": 300,
+        "label": {
+          "en": "Leads in the summary",
+          "ar": "عدد العملاء في الملخص"
+        }
+      },
+      {
+        "id": "not_assigned",
+        "unit": "count",
+        "value": 3,
+        "label": {
+          "en": "Leads without a sales rep",
+          "ar": "عملاء بدون مسؤول مبيعات"
+        },
+        "link": "unassigned_list"
+      },
+      {
+        "id": "contacted_pct",
+        "unit": "percent",
+        "value": 91,
+        "label": {
+          "en": "Contacted leads",
+          "ar": "نسبة العملاء الذين تم التواصل معهم"
+        }
+      },
+      {
+        "id": "meeting_rate",
+        "unit": "percent",
+        "value": 35,
+        "label": {
+          "en": "Leads with a meeting",
+          "ar": "نسبة العملاء الذين لديهم اجتماع"
+        }
+      },
+      {
+        "id": "meetings_done_pct",
+        "unit": "percent",
+        "value": 82,
+        "label": {
+          "en": "Completed meetings",
+          "ar": "نسبة الاجتماعات المكتملة"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Too little data → 422",
+    "contract": "v1",
+    "facts": [
+      {
+        "id": "leads",
+        "unit": "count",
+        "value": 50,
+        "label": {
+          "en": "Leads in the summary",
+          "ar": "عدد العملاء في الملخص"
+        }
+      }
+    ]
+  }
+]
